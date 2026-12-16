@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { VOICE_PRESETS } from '../hooks/useAudio.js';
 import { voiceForText } from '../language.js';
+import AudioClips, { useClipPlayer } from './AudioClips.jsx';
 
 const IS_EDGE = typeof navigator !== 'undefined' && /\bEdg\//.test(navigator.userAgent);
 
@@ -27,8 +28,12 @@ export default function VoiceSettings({ open, onClose, voices, activeVoice, sett
   const [message, setMessage] = useState('');
   const trimmed = message.trim();
   const match = trimmed ? voiceForText(voices, activeVoice, trimmed) : null;
+  const clips = useClipPlayer();
+  const stopClips = clips.stop;
+  const stopAll = () => { stopClips(); onStop(); };
 
   const preview = () => {
+    stopClips();
     if (!trimmed) { onPreview(getSample()); return; }
     // No installed voice for the language: still try, letting the browser pick by language code.
     onPreview(trimmed, match.voice, match.missing ? match.language.lang : null);
@@ -39,7 +44,8 @@ export default function VoiceSettings({ open, onClose, voices, activeVoice, sett
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (!open) stopClips();
+  }, [open, stopClips]);
 
   const activePreset = VOICE_PRESETS.find((p) => p.pitch === settings.pitch && p.rate === settings.rate)?.name;
 
@@ -125,10 +131,12 @@ export default function VoiceSettings({ open, onClose, voices, activeVoice, sett
           </p>
         </div>
 
+        <AudioClips player={clips} onBeforePlay={onStop} open={open} />
+
         <div className="voice-actions">
           <button className="text-button" type="button" onClick={onReset}>Reset defaults</button>
           <div className="voice-actions-right">
-            <button className="text-button" type="button" onClick={onStop}>Stop</button>
+            <button className="text-button" type="button" onClick={stopAll}>Stop</button>
             <button className="voice-preview" type="button" onClick={preview}>▶ Preview voice</button>
           </div>
         </div>

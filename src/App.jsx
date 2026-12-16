@@ -11,6 +11,7 @@ import BottomRow from './components/BottomRow.jsx';
 import Footer from './components/Footer.jsx';
 import LaunchScreen from './components/LaunchScreen.jsx';
 import Particles from './components/Particles.jsx';
+import SideDecor from './components/SideDecor.jsx';
 import VoiceSettings from './components/VoiceSettings.jsx';
 import { BellIcon, SoundIcon } from './components/Icons.jsx';
 
@@ -147,6 +148,7 @@ export default function App() {
         <span className="grid" />
       </div>
       <Particles />
+      <SideDecor />
 
       <main className={revealing ? 'stage is-revealing' : 'stage'} inert={gate !== 'hidden'}>
         <TopBar muted={audio.muted} onToggleMute={toggleMute} onOpenVoice={() => setVoiceOpen(true)} showReset={launchedAt !== null} onReset={handleReset} />

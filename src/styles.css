@@ -102,55 +102,30 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
 .accent { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tagline { margin: 10px 0 18px; color: var(--ink-soft); font-size: clamp(11px, 1.2vw, 15px); letter-spacing: .12em; }
 .tagline span { color: var(--red); font-weight: 700; }
-.event-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
-.meta-chip { display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--ink-soft); font: 9px var(--mono); letter-spacing: .1em; box-shadow: var(--shadow-warm); }
-.meta-chip svg { width: 13px; height: 13px; fill: none; stroke: var(--orange); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Countdown panel: frosted glass board ---------- */
-.panel-wrap { position: relative; isolation: isolate; width: min(100%, 920px); margin-top: clamp(18px, 3.6vh, 40px); }
-/* Colour behind the glass, so the frost has something to blur. */
-.panel-aura { position: absolute; z-index: -1; border-radius: 50%; filter: blur(46px); pointer-events: none; animation: aura 14s ease-in-out infinite alternate; }
-.panel-aura--a { width: 46%; height: 78%; left: 2%; top: 8%; background: radial-gradient(circle, rgba(255, 138, 40, .75), rgba(255, 138, 40, 0) 70%); }
-.panel-aura--b { width: 42%; height: 74%; right: 4%; bottom: 0; background: radial-gradient(circle, rgba(232, 48, 30, .55), rgba(232, 48, 30, 0) 70%); animation-delay: -7s; }
-.panel-aura--c { width: 30%; height: 50%; left: 36%; top: -6%; background: radial-gradient(circle, rgba(255, 196, 120, .65), rgba(255, 196, 120, 0) 70%); animation-delay: -3s; }
-
+/* ---------- Countdown panel (no board: the tiles sit on the page) ---------- */
 .countdown-panel {
-  position: relative; isolation: isolate; overflow: hidden;
-  width: 100%;
-  padding: clamp(18px, 2.8vh, 30px) clamp(16px, 3vw, 40px) clamp(18px, 2.6vh, 28px);
-  border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, .75);
-  background: linear-gradient(150deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .2) 55%, rgba(255, 244, 236, .34) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
+  position: relative;
+  width: min(100%, 920px);
+  margin-top: clamp(18px, 3.6vh, 40px);
+  padding: clamp(10px, 2vh, 20px) clamp(8px, 2vw, 24px);
   color: var(--ink);
-  box-shadow:
-    0 30px 70px -30px rgba(150, 40, 10, .35),
-    0 10px 24px -12px rgba(150, 40, 10, .18),
-    inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 -1px 0 rgba(255, 255, 255, .35),
-    inset 0 0 0 1px rgba(255, 255, 255, .25);
   outline: none;
-  transition: border-color .4s, box-shadow .4s;
 }
-/* Glass edge highlight along the top. */
-.countdown-panel::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .7) 0, rgba(255, 255, 255, 0) 2px),
-    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%);
-}
-/* Slow light sweep across the glass. */
-.countdown-panel::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  top: -50%; bottom: -50%; width: 28%; left: -40%;
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0));
-  transform: skewX(-18deg);
-  animation: glass-sheen 9s ease-in-out 1.5s infinite;
-}
+
+/* Waiting hourglass and mood emoji beside the heading. */
+.wait-emoji { display: inline-block; font-size: clamp(22px, 3.2vh, 30px); line-height: 1; filter: drop-shadow(0 4px 6px rgba(150, 40, 10, .18)); }
+.wait-emoji--hourglass { animation: hourglass 3s ease-in-out infinite; }
+.wait-emoji--mood { animation: mood-bob 2.4s ease-in-out infinite; }
+.is-complete .wait-emoji--hourglass { animation: none; }
+.countdown-panel.is-final-ten .wait-emoji--mood { animation-duration: .9s; }
+
+/* ---------- Side decoration: graduation caps ---------- */
+.side-decor { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.decor-cap { position: absolute; width: var(--size); opacity: .85; transform-origin: 50% 90%; animation: cap-jiggle 2.2s ease-in-out infinite; }
+.decor-cap svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(150, 40, 10, .2)); }
 
 .timer-heading { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.timer-label { font: 500 11px var(--mono); letter-spacing: .26em; color: var(--ink-soft); }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255, 106, 19, .28); background: rgba(255, 255, 255, .55); color: var(--orange); font: 500 9px var(--mono); letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 3px rgba(255, 106, 19, .16); }
 .is-live .status-dot { animation: blink 1.4s ease-in-out infinite; }
@@ -165,7 +140,7 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
   padding: clamp(12px, 2vh, 20px) clamp(10px, 1.4vw, 18px) clamp(10px, 1.6vh, 16px);
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, .9);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .62) 100%);
+  background: var(--white);
   box-shadow:
     0 18px 36px -18px rgba(150, 40, 10, .38),
     inset 0 1px 0 #fff,
@@ -195,18 +170,67 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
 .progress-track { height: 6px; border-radius: 999px; background: rgba(42, 18, 9, .08); box-shadow: inset 0 1px 2px rgba(42, 18, 9, .08); overflow: hidden; }
 .progress-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--grad); box-shadow: 0 0 12px rgba(255, 106, 19, .55); transition: width .8s ease; }
 
-/* Final-stretch intensity: the glass picks up a warm red edge. */
-.countdown-panel.is-final-hour { border-color: rgba(255, 150, 110, .8); }
+/* ---------- Peeking avatar behind the seconds tile ---------- */
+/* The head sits behind the tile (z-index -1) and rises above its top edge; the hands grip the edge in front. */
+.peeker {
+  --ps: clamp(46px, 6.2vw, 82px);
+  position: absolute; z-index: -1; top: 0; right: 14%;
+  width: var(--ps); height: var(--ps);
+  transform: translateY(40%);
+  pointer-events: none;
+}
+.peeker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.peek-pupils { transition: none; }
+.peek-lids { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+.peek-hands {
+  --ps: clamp(46px, 6.2vw, 82px);
+  position: absolute; z-index: 2; right: calc(14% - var(--ps) * .08);
+  top: calc(var(--ps) * -.09);
+  width: calc(var(--ps) * 1.16);
+  display: flex; justify-content: space-between;
+  opacity: 0; pointer-events: none;
+}
+.peek-hands svg { width: calc(var(--ps) * .32); height: auto; filter: drop-shadow(0 2px 2px rgba(120, 40, 10, .25)); }
+.peeker.is-peeking { animation: peek-head 5.2s cubic-bezier(.3, .7, .3, 1) both; }
+.peeker.is-peeking .peek-pupils { animation: peek-look 5.2s ease-in-out both; }
+.peeker.is-peeking .peek-lids { animation: peek-blink 5.2s linear both; }
+.peeker.is-peeking .peek-brows { animation: peek-brows 5.2s ease-in-out both; }
+.peek-hands.is-peeking { animation: peek-hands 5.2s ease-out both; }
+@keyframes peek-head {
+  0% { transform: translateY(40%) rotate(0); }
+  14% { transform: translateY(-88%) rotate(0); }
+  19% { transform: translateY(-80%) rotate(0); }
+  28%, 66% { transform: translateY(-80%) rotate(-12deg); }
+  76% { transform: translateY(-80%) rotate(6deg); }
+  84% { transform: translateY(-82%) rotate(0); }
+  100% { transform: translateY(40%) rotate(0); }
+}
+@keyframes peek-look {
+  0%, 20% { transform: translate(0, 0); }
+  28%, 66% { transform: translate(-2.2px, 2.6px); }
+  76%, 100% { transform: translate(.6px, 0); }
+}
+@keyframes peek-blink {
+  0%, 44% { transform: scaleY(0); }
+  47% { transform: scaleY(1); }
+  50%, 100% { transform: scaleY(0); }
+}
+@keyframes peek-brows {
+  0%, 22% { transform: translateY(0); }
+  30%, 64% { transform: translateY(-1.5px); }
+  72%, 100% { transform: translateY(0); }
+}
+@keyframes peek-hands {
+  0%, 9% { opacity: 0; transform: translateY(8px) scale(.6); }
+  15%, 84% { opacity: 1; transform: translateY(0) scale(1); }
+  92%, 100% { opacity: 0; transform: translateY(8px) scale(.6); }
+}
+
+/* Final-stretch intensity */
 .countdown-panel.is-final-hour .status-pill { background: rgba(255, 106, 19, .12); }
-.countdown-panel.is-final-ten { border-color: rgba(224, 38, 27, .45); box-shadow: 0 30px 70px -26px rgba(224, 38, 27, .5), 0 0 0 4px rgba(224, 38, 27, .08), inset 0 1px 0 rgba(255, 255, 255, .95); }
 .countdown-panel.is-final-ten .time-unit { box-shadow: 0 18px 36px -16px rgba(224, 38, 27, .45), 0 0 0 2px rgba(224, 38, 27, .18), inset 0 1px 0 #fff; }
 .countdown-panel.is-final-minute .digit { color: var(--red); }
 .countdown-panel.is-final-seconds .time-unit { animation: urgent 1s ease-in-out infinite alternate; }
-
-/* Browsers without backdrop-filter get a solid frosted white instead. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .countdown-panel { background: rgba(255, 252, 249, .94); }
-}
 
 /* ---------- Bottom row ---------- */
 .bottom-row { display: flex; justify-content: flex-end; align-items: center; width: 100%; margin-top: auto; padding-top: clamp(18px, 3vh, 32px); }
@@ -302,8 +326,9 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
 @keyframes colon { 50% { opacity: .45; } }
 @keyframes tick { 40% { transform: translateY(-4px); color: var(--orange); } }
 @keyframes urgent { to { transform: translateY(-2px); box-shadow: 0 18px 36px -16px rgba(224, 38, 27, .5), 0 0 0 3px rgba(224, 38, 27, .35), 0 0 30px rgba(255, 106, 19, .35), inset 0 1px 0 #fff; } }
-@keyframes glass-sheen { 0% { left: -40%; } 35%, 100% { left: 130%; } }
-@keyframes aura { to { transform: translate(6%, -5%) scale(1.08); } }
+@keyframes hourglass { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+@keyframes mood-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-4px) rotate(-8deg); } 75% { transform: translateY(-2px) rotate(8deg); } }
+@keyframes cap-jiggle { 0%, 100% { transform: rotate(0) translateY(0); } 15% { transform: rotate(-12deg) translateY(-6px); } 30% { transform: rotate(10deg) translateY(0); } 45% { transform: rotate(-6deg) translateY(-3px); } 60% { transform: rotate(4deg); } 75% { transform: rotate(0); } }
 @keyframes ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.55); opacity: 0; } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, -18px); } }
 @keyframes toast-out { to { opacity: 0; transform: translate(-50%, -12px); } }
@@ -324,7 +349,6 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
   .mute-text { display: none; }
   .reminder-toast { top: 74px; max-width: calc(100vw - 28px); }
   .hero { padding-top: 28px; }
-  .meta-chip { font-size: 8px; }
   .countdown-panel { border-radius: 22px; padding: 18px 12px 18px; }
   .time-unit { min-width: clamp(80px, 24vw, 124px); border-radius: 15px; }
   .digit { font-size: clamp(40px, 11vw, 74px); }
@@ -345,9 +369,8 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
   .eyebrow { font-size: 8px; letter-spacing: .22em; }
   h1 { font-size: clamp(28px, 9vw, 40px); }
   .tagline { font-size: 10px; letter-spacing: .07em; }
-  .meta-chip { padding: 7px 9px; font-size: 7px; letter-spacing: .04em; }
-  .timer-heading { flex-direction: column; gap: 8px; }
-  .timer-label { font-size: 9px; }
+  .timer-heading { gap: 10px; }
+  .wait-emoji { font-size: 22px; }
   .timer { gap: 4px; }
   .time-unit { flex: 1; min-width: 0; padding: 12px 4px 10px; border-radius: 12px; }
   .digit { font-size: clamp(32px, 11.5vw, 50px); }
@@ -365,9 +388,7 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
   .hero { padding-top: 12px; }
   h1 { font-size: clamp(28px, 4vw, 44px); margin: 6px 0 2px; }
   .tagline { margin: 4px 0 10px; font-size: 10px; }
-  .meta-chip { padding: 5px 9px; }
-  .panel-wrap { margin-top: 12px; }
-  .countdown-panel { padding-top: 14px; padding-bottom: 14px; }
+  .countdown-panel { margin-top: 12px; padding-top: 6px; padding-bottom: 6px; }
   .timer { margin: 10px 0 4px; }
   .digit { font-size: clamp(40px, 14vh, 80px); }
   .bottom-row { padding-top: 8px; }
@@ -517,3 +538,29 @@ h1 { margin: 12px 0 6px; font-size: clamp(34px, 5.4vw, 74px); font-weight: 800; 
 @keyframes thumb-pop { 0% { transform: scale(0) rotate(-35deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes thumb-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 50% { transform: rotate(8deg) translateY(-4px); } 75% { transform: rotate(-6deg); } }
 @keyframes hype-text { to { opacity: 1; transform: translateY(0); } }
+
+/* Side decoration on narrower screens: no side gutters, so use the free space under the timer. */
+@media (max-width: 1180px) {
+  .decor-cap { left: var(--mx) !important; right: auto !important; top: var(--my) !important; width: calc(var(--size) * .7); opacity: .6; }
+}
+
+/* Recorded audio clips in Voice settings */
+.clip-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.clip {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: #fffaf6; color: var(--ink); text-align: left; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+.clip:hover { border-color: rgba(255, 106, 19, .5); transform: translateY(-1px); }
+.clip:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.clip-icon { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--grad); color: var(--white); font-size: 10px; padding-left: 2px; }
+.clip.is-playing .clip-icon { padding-left: 0; font-size: 11px; }
+.clip-name { flex: 1; font: 700 13px var(--sans); }
+.clip-time { font: 500 11px var(--mono); color: var(--muted); }
+.clip-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+.clip-bar span { display: block; height: 100%; background: var(--grad); transition: width .25s linear; }
+.clip.is-playing { border-color: var(--orange); background: #fff1e6; }
+.clip.is-playing .clip-name { color: var(--red); }
+@media (max-width: 380px) { .clip-list { grid-template-columns: 1fr; } }

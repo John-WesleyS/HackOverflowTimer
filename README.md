@@ -19,6 +19,7 @@ Requires Node.js 20.19+ or 22.12+. Tech logos come from [simple-icons](https://s
 index.html                 Vite entry (fonts, meta tags)
 vite.config.js             base: './' so the build works from any sub-path
 public/assets/             logos (and the unused poster), served as-is
+public/audio/              recorded clips (clip-1.mp4 … clip-6.mp4) for Voice settings
 src/
   main.jsx                 React root
   App.jsx                  page layout, launch gate, sounds, announcements
@@ -32,10 +33,12 @@ src/
   components/
     LaunchScreen.jsx       full-screen gate with the LAUNCH button and launch sequence
     TechRoll.jsx           rolling tech-stack logos (src/techStack.jsx lists them)
-    CountdownPanel.jsx     HH:MM:SS tiles, status pill, progress bar
+    CountdownPanel.jsx     HH:MM:SS tiles, hourglass + mood emoji, status pill, progress bar
+    Peeker.jsx             student avatar that peeks over the seconds tile now and then
     TopBar.jsx             logos, sound / reset / fullscreen buttons
     EventIntro.jsx         title, tagline, date and venue chips
     BottomRow.jsx          closing tagline under the timer
+    SideDecor.jsx          jiggling graduation caps beside the timer
     Footer.jsx, Particles.jsx, Icons.jsx
 ```
 
@@ -65,6 +68,7 @@ Sound is **on by default**. Each reminder plays a loud chime, then a spoken mess
 - **Test sound** on the launch screen plays a sample reminder, so you can set the speaker volume before launching.
 - **Voice settings** (sliders button in the top bar, or on the launch screen): choose any voice installed on the computer, pick a tone preset (Announcer, Natural, Energetic, Calm), or fine-tune pitch, speed and voice volume, with a Preview button. Settings are saved in the browser.
 - **Custom message:** type any text in the box in Voice settings and press **Preview voice** to hear it (empty box = time remaining). The script is detected automatically (Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Gujarati, Punjabi, Odia, Arabic/Urdu, Chinese, Japanese, Korean, Russian, Thai, Greek, Hebrew) and a voice for that language is chosen; if none is installed, the panel says so. Latin-script languages use the voice selected in the dropdown. **Stop** cuts off a long message. Which voices exist depends on the OS and browser; Microsoft Edge on Windows includes natural-sounding "Online" voices (e.g. Microsoft Neerja / Prabhat, English India).
+- **Audio clips:** Voice settings lists the recorded clips from `public/audio/`. Click one to play it exactly as recorded (only one plays at a time); click again, press **Stop**, or close the panel to stop it. Clips play even when the site is muted. To add, remove or rename clips, edit `AUDIO_CLIPS` in `src/config.js`.
 - Browsers block audio until the page is clicked. Pressing LAUNCH counts. After a page reload, a "Click anywhere to enable voice reminders" hint appears until someone clicks.
 - Reminders only fire when the clock passes a mark while the page is open; reopening the page never replays old ones. If the laptop sleeps through several marks, only the latest plays.
 - Messages and marks live in [src/reminders.js](src/reminders.js); chime shapes and loudness in [src/hooks/useAudio.js](src/hooks/useAudio.js).

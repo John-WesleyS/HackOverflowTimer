@@ -15,6 +15,16 @@ export const ASSETS = Object.freeze({
   clubLogo: `${base}assets/srkr-coding-club-logo.png`
 });
 
+// Recorded clips playable from Voice settings. Files live in public/audio/; rename labels freely.
+export const AUDIO_CLIPS = Object.freeze([
+  { id: 'clip-1', label: 'Clip 1', src: `${base}audio/clip-1.mp4` },
+  { id: 'clip-2', label: 'Clip 2', src: `${base}audio/clip-2.mp4` },
+  { id: 'clip-3', label: 'Clip 3', src: `${base}audio/clip-3.mp4` },
+  { id: 'clip-4', label: 'Clip 4', src: `${base}audio/clip-4.mp4` },
+  { id: 'clip-5', label: 'Clip 5', src: `${base}audio/clip-5.mp4` },
+  { id: 'clip-6', label: 'Clip 6', src: `${base}audio/clip-6.mp4` }
+]);
+
 export const pad = (n) => String(n).padStart(2, '0');
 export const FULL_CLOCK = `${pad(CONFIG.durationHours)}:00:00`;
 
