@@ -3,88 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#041326">
-  <meta name="description" content="Live 24-hour countdown for HACKOVERFLOW-2k26, presented by S.R.K.R Coding Club.">
+  <meta name="theme-color" content="#ff6a13">
+  <meta name="description" content="24-hour countdown for HACKOVERFLOW-2k26, presented by S.R.K.R Coding Club.">
   <title>HACKOVERFLOW-2k26 | Live Countdown</title>
-  <link rel="preload" href="assets/hackoverflow-poster.jpeg" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <link rel="icon" href="./assets/srkr-coding-club-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
 </head>
 <body>
-  <div class="ambient ambient--blue" aria-hidden="true"></div>
-  <div class="ambient ambient--gold" aria-hidden="true"></div>
-  <div class="circuit-grid" aria-hidden="true"></div>
-  <canvas id="particles" aria-hidden="true"></canvas>
-
-  <main class="stage">
-    <header class="topbar">
-      <a class="brand" href="#home" aria-label="S.R.K.R Engineering College home">
-        <img class="college-logo" src="assets/srkr-college-logo-from-poster.png" alt="S.R.K.R Engineering College emblem">
-        <span class="brand-copy"><strong>S.R.K.R</strong><small>ENGINEERING COLLEGE</small></span>
-      </a>
-      <div class="topbar-note"><span class="live-dot" aria-hidden="true"></span><span>24-HOUR NATIONAL LEVEL HACKATHON</span></div>
-      <div class="topbar-actions">
-        <div class="club-identity"><img src="assets/srkr-coding-club-logo.png" alt="S.R.K.R Coding Club logo"><span>S.R.K.R<br>CODING CLUB</span></div>
-        <button class="icon-button" id="soundButton" type="button" aria-pressed="false" aria-label="Enable countdown sounds" title="Enable countdown sounds">
-          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>
-          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
-        </button>
-        <button class="icon-button" id="fullscreenButton" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <section class="hero" id="home" aria-labelledby="event-title">
-      <div class="event-intro">
-        <div class="eyebrow"><span class="eyebrow-line"></span> S.R.K.R CODING CLUB <span class="eyebrow-line"></span></div>
-        <h1 id="event-title">HACKOVERFLOW<span>-2k26</span></h1>
-        <p class="tagline">Build boldly. Break boundaries. <span>Code the future.</span></p>
-        <div class="event-meta">
-          <span class="meta-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>18 — 19 DECEMBER 2026</span></span>
-          <span class="meta-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-6.1 8-13a8 8 0 1 0-16 0c0 6.9 8 13 8 13Z"/><circle cx="12" cy="9" r="2.5"/></svg><span>S.R.K.R ENGINEERING COLLEGE, BHIMAVARAM</span></span>
-        </div>
-      </div>
-
-      <div class="countdown-panel" id="countdownPanel">
-        <div class="timer-heading">
-          <span class="timer-label" id="timerLabel">EVENT BEGINS IN</span>
-          <span class="status-pill" id="eventStatus"><span class="status-dot"></span><span>UPCOMING</span></span>
-        </div>
-        <div class="timer-wrap" id="timerWrap">
-          <svg class="progress-ring" viewBox="0 0 580 310" aria-hidden="true">
-            <defs><linearGradient id="ringGradient" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#54c9ff"/><stop offset="52%" stop-color="#ffd279"/><stop offset="100%" stop-color="#ff9d44"/></linearGradient></defs>
-            <ellipse class="ring-track" cx="290" cy="155" rx="270" ry="128"/>
-            <ellipse class="ring-progress" id="progressRing" cx="290" cy="155" rx="270" ry="128"/>
-          </svg>
-          <div class="timer" role="timer" aria-label="Time until the event starts">
-            <div class="time-unit"><span class="digit-window"><span class="digit" id="hours">00</span></span><span class="unit-label">HOURS</span></div>
-            <span class="separator" aria-hidden="true">:</span>
-            <div class="time-unit"><span class="digit-window"><span class="digit" id="minutes">00</span></span><span class="unit-label">MINUTES</span></div>
-            <span class="separator" aria-hidden="true">:</span>
-            <div class="time-unit"><span class="digit-window"><span class="digit" id="seconds">00</span></span><span class="unit-label">SECONDS</span></div>
-          </div>
-          <div class="timer-caption" id="timerCaption">UNTIL THE FIRST LINE OF CODE</div>
-        </div>
-        <div class="progress-copy"><span id="progressLabel">THE COUNTDOWN IS LOCKED IN</span><span id="progressValue">--</span></div>
-        <div class="progress-track" aria-hidden="true"><span class="progress-fill" id="progressBar"></span></div>
-      </div>
-
-      <div class="bottom-row">
-        <div class="schedule-card">
-          <span class="schedule-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-          <div><small>HACKATHON WINDOW</small><strong id="scheduleText">18 DEC · 10:00 — 19 DEC · 10:00 IST</strong></div>
-        </div>
-        <div class="poster-card">
-          <img src="assets/hackoverflow-poster.jpeg" alt="HACKOVERFLOW-2k26 event poster" onerror="this.closest('.poster-card').classList.add('poster-missing')">
-          <span class="poster-caption">THE CHALLENGE IS YOURS <i>↗</i></span>
-        </div>
-        <p class="footer-note">ONE NIGHT. A THOUSAND IDEAS. <span>BUILT AT SRKR.</span></p>
-      </div>
-    </section>
-    <footer class="footer"><span>© 2026 S.R.K.R CODING CLUB</span><span class="footer-center">MADE FOR THE MAKERS <b>✦</b></span><span>S.R.K.R ENGINEERING COLLEGE, BHIMAVARAM</span></footer>
-  </main>
-  <div class="completion-flare" id="completionFlare" aria-hidden="true"></div>
-  <div class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
