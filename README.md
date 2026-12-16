@@ -11,6 +11,9 @@ script.js
 README.md
 assets/
   hackoverflow-poster.jpeg
+  srkr-college-logo-from-poster.png
+  srkr-coding-club-logo.png
+  srkr-coding-club-logo-original.png
 ```
 
 ## Event schedule configuration
@@ -26,7 +29,7 @@ The shared schedule is fixed in the deployed JavaScript. Before the start, the p
 
 ## Poster and logo
 
-The supplied poster is stored at `assets/hackoverflow-poster.jpeg` and shown as a small visual on the page. To replace it, overwrite that file or update `posterPath` and the image path in `index.html`. The poster includes the club logo; no logo was cropped or altered. If you have an original transparent logo file, add it to `assets/` and update the brand mark in `index.html` to use it.
+The supplied poster is stored at `assets/hackoverflow-poster.jpeg` and shown as a small visual on the page. The college emblem at the top left was cropped from the poster into `assets/srkr-college-logo-from-poster.png`. The supplied coding-club logo appears at the top right as `assets/srkr-coding-club-logo.png`; only surrounding white whitespace was trimmed to fit the header. The original supplied image is kept as `assets/srkr-coding-club-logo-original.png`. Replace either displayed logo file to update the header. To replace the poster, overwrite its file or update the image path in `index.html`.
 
 The poster asset has a CSS fallback treatment if it cannot load. Essential event identity and the timer remain readable without the image.
 
