@@ -4,27 +4,34 @@ import { crossedMilestone, reminderFor, spokenRemaining, SPOKEN } from './remind
 import { useLaunch } from './hooks/useLaunch.js';
 import { useCountdown } from './hooks/useCountdown.js';
 import { useAudio } from './hooks/useAudio.js';
+import { useTimerHistory } from './hooks/useTimerHistory.js';
 import TopBar from './components/TopBar.jsx';
 import EventIntro from './components/EventIntro.jsx';
 import CountdownPanel from './components/CountdownPanel.jsx';
 import BottomRow from './components/BottomRow.jsx';
 import Footer from './components/Footer.jsx';
 import LaunchScreen from './components/LaunchScreen.jsx';
+import Finale from './components/Finale.jsx';
 import Particles from './components/Particles.jsx';
 import SideDecor from './components/SideDecor.jsx';
 import VoiceSettings from './components/VoiceSettings.jsx';
+import TimerControl, { clockText } from './components/TimerControl.jsx';
 import { BellIcon, SoundIcon } from './components/Icons.jsx';
 
 const EXIT_MS = 720;
 const LAUNCH_SEQUENCE_MS = 9200; // rocket + rolling logos + 😎 message, before the timer appears
 const REVEAL_MS = 1800;
 const TOAST_MS = 6000;
+const FINALE_MS = 10200; // bouquet + congratulations + car drive, before the final 00:00:00 is shown
+const FINALE_EXIT_MS = 800;
 
 export default function App() {
   const { launchedAt, launch, reset } = useLaunch();
   const { status, remaining, elapsed } = useCountdown(launchedAt, DURATION_MS);
   const audio = useAudio();
   const { remind, toggleMute } = audio;
+  const timerHistory = useTimerHistory({ launchedAt, durationMs: DURATION_MS });
+  const { log } = timerHistory;
 
   // Launch gate: 'shown' → 'launching' (rocket + logos + sparks) → 'leaving' (fade) → 'hidden'.
   const [gate, setGate] = useState(launchedAt === null ? 'shown' : 'hidden');
@@ -37,7 +44,14 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('');
   const [toast, setToast] = useState(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [timerOpen, setTimerOpen] = useState(false);
+  const resumingRef = useRef(null); // ms left when Timer control starts a stopped clock (not LAUNCH)
+  const adjustedRef = useRef(false); // the clock jumped because of Timer control: skip reminders for that jump
   const panelRef = useRef(null);
+  // End celebration: null → 'shown' → 'leaving' → null, then the 00:00:00 timer animates back in.
+  const [finale, setFinale] = useState(null);
+  const finaleTimers = useRef([]);
+  useEffect(() => () => finaleTimers.current.forEach(clearTimeout), []);
 
   const flare = useCallback(() => {
     if (!prefersReducedMotion()) setFlareKey((k) => k + 1);
@@ -74,14 +88,40 @@ export default function App() {
     return () => { clearTimeout(id); clearTimeout(revealTimer); };
   }, [launchedAt]);
 
+  const endFinale = useCallback(() => {
+    finaleTimers.current.forEach(clearTimeout);
+    setFinale('leaving');
+    finaleTimers.current = [
+      setTimeout(() => {
+        setFinale(null);
+        flare();
+        setRevealing(true);
+        finaleTimers.current.push(setTimeout(() => setRevealing(false), REVEAL_MS));
+      }, FINALE_EXIT_MS)
+    ];
+  }, [flare]);
+
+  const startFinale = useCallback(() => {
+    if (prefersReducedMotion()) { flare(); return; }
+    finaleTimers.current.forEach(clearTimeout);
+    setFinale('shown');
+    finaleTimers.current = [setTimeout(endFinale, FINALE_MS)];
+  }, [flare, endFinale]);
+
+  // A reset or a new time during the celebration cancels it.
+  useEffect(() => {
+    if (status !== 'completed' && finale) { finaleTimers.current.forEach(clearTimeout); setFinale(null); }
+  }, [status, finale]);
+
   const handleLaunch = () => {
     if (launchedAt !== null || gate !== 'shown') return;
-    if (prefersReducedMotion()) { launch(); return; }
+    if (prefersReducedMotion()) { log('launch', DURATION_MS); launch(); return; }
     // Play the launch sequence first; the clock starts when the timer is revealed, so it shows 24:00:00.
     setGate('launching');
     remind('liftoff');
     launchTimer.current = setTimeout(() => {
       // The clock starts once the fade-out and reveal finish, so the timer appears at a full 24:00:00.
+      log('launch', DURATION_MS);
       launch(Date.now() + EXIT_MS + 700);
       flare();
     }, LAUNCH_SEQUENCE_MS);
@@ -89,7 +129,23 @@ export default function App() {
 
   const handleReset = () => {
     const ok = window.confirm(`Reset the countdown?\n\nThe timer will go back to ${FULL_CLOCK} and wait for a new launch.`);
-    if (ok) reset();
+    if (!ok) return;
+    log('reset', status === 'live' ? remaining : 0);
+    reset();
+  };
+
+  /** Timer control: run the clock from exactly `ms` remaining (resume after a reset, crash or power cut). */
+  const applyRemaining = (ms) => {
+    clearTimeout(launchTimer.current);
+    const wasLive = status === 'live';
+    log('set', ms);
+    adjustedRef.current = true;
+    resumingRef.current = wasLive ? null : ms;
+    launch(Date.now() - (DURATION_MS - ms));
+    if (wasLive) {
+      const left = spokenRemaining('live', Math.ceil(ms / 1000)).replace('Attention hackers. ', '');
+      notify('reminder', `TIMER SET TO ${clockText(ms)}`, `Timer adjusted. ${left}`);
+    }
   };
 
   // Status transitions: launch and finish (not replayed when a finished page is reopened).
@@ -98,12 +154,20 @@ export default function App() {
     const prev = previousStatus.current;
     previousStatus.current = status;
     if (prev === status) return;
+    if (status === 'live' && resumingRef.current !== null) {
+      const ms = resumingRef.current;
+      resumingRef.current = null;
+      const left = spokenRemaining('live', Math.ceil(ms / 1000)).replace('Attention hackers. ', '');
+      notify('launch', `TIMER RESUMED AT ${clockText(ms)}`, `Timer resumed. ${left}`);
+      return;
+    }
     if (status === 'live' && prev === 'idle') notify('launch', 'LET THE HACKING BEGIN', SPOKEN.launch);
     if (status === 'completed' && prev === 'live') {
-      flare();
+      startFinale();
+      log('complete', 0);
       notify('complete', 'TIME IS UP', SPOKEN.complete);
     }
-  }, [status, flare, notify]);
+  }, [status, flare, notify, log, startFinale]);
 
   // Time reminders: fire when the clock passes a milestone during this session (never on page load).
   const totalSeconds = Math.ceil(remaining / 1000);
@@ -111,6 +175,7 @@ export default function App() {
   useEffect(() => {
     const prev = previousSeconds.current;
     previousSeconds.current = status === 'live' ? totalSeconds : null;
+    if (adjustedRef.current) { adjustedRef.current = false; return; }
     if (status !== 'live' || prev === null || totalSeconds >= prev) return;
     if (totalSeconds <= 10) {
       // Spoken final countdown: 10, 9, … 1.
@@ -150,8 +215,8 @@ export default function App() {
       <Particles />
       <SideDecor />
 
-      <main className={revealing ? 'stage is-revealing' : 'stage'} inert={gate !== 'hidden'}>
-        <TopBar muted={audio.muted} onToggleMute={toggleMute} onOpenVoice={() => setVoiceOpen(true)} showReset={launchedAt !== null} onReset={handleReset} />
+      <main className={revealing ? 'stage is-revealing' : 'stage'} inert={gate !== 'hidden' || finale !== null}>
+        <TopBar muted={audio.muted} onToggleMute={toggleMute} onOpenVoice={() => setVoiceOpen(true)} onOpenTimer={() => setTimerOpen(true)} showReset={launchedAt !== null} onReset={handleReset} />
         <section className="hero" id="home" aria-labelledby="event-title">
           <EventIntro />
           <CountdownPanel ref={panelRef} status={status} remaining={remaining} elapsed={elapsed} durationMs={DURATION_MS} />
@@ -168,8 +233,11 @@ export default function App() {
           onToggleMute={toggleMute}
           onTestSound={testSound}
           onOpenVoice={() => setVoiceOpen(true)}
+          onOpenTimer={() => setTimerOpen(true)}
         />
       )}
+
+      {finale && <Finale phase={finale} onSkip={() => { if (finale === 'shown') endFinale(); }} />}
 
       <VoiceSettings
         open={voiceOpen}
@@ -182,6 +250,17 @@ export default function App() {
         onPreview={audio.previewVoice}
         onStop={audio.stopSpeaking}
         getSample={() => spokenRemaining(status, totalSeconds)}
+      />
+
+      <TimerControl
+        open={timerOpen}
+        onClose={() => setTimerOpen(false)}
+        status={status}
+        remaining={remaining}
+        durationMs={DURATION_MS}
+        history={timerHistory.history}
+        onApply={applyRemaining}
+        onClearHistory={timerHistory.clear}
       />
 
       {toast && (

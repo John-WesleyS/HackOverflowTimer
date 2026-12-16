@@ -32,10 +32,12 @@ src/
   reminders.js             reminder schedule and spoken messages
   components/
     LaunchScreen.jsx       full-screen gate with the LAUNCH button and launch sequence
+    Finale.jsx             end-of-event celebration (bouquet, congratulations, car)
     TechRoll.jsx           rolling tech-stack logos (src/techStack.jsx lists them)
     CountdownPanel.jsx     HH:MM:SS tiles, hourglass + mood emoji, status pill, progress bar
     Peeker.jsx             student avatar that peeks over the seconds tile now and then
-    TopBar.jsx             logos, sound / reset / fullscreen buttons
+    TopBar.jsx             club logo, sound / voice / timer-control / reset / fullscreen buttons
+    TimerControl.jsx       set the time left and see the timer history (hooks/useTimerHistory.js)
     EventIntro.jsx         title, tagline, date and venue chips
     BottomRow.jsx          closing tagline under the timer
     SideDecor.jsx          jiggling graduation caps beside the timer
@@ -48,8 +50,10 @@ src/
 - **Launch:** pressing LAUNCH plays a ~10 s launch sequence: only the rocket from the button icon lifts off (the button stays still), turning red as it clears the button and climbing off the top of the screen with a flame trail and a rising lift-off sound, tech-stack logos (Java, Python, C++, C, JavaScript, TypeScript, React, Node.js, HTML, CSS, Git, GitHub, Docker, Linux, MongoDB, MySQL, Kotlin, Go, Rust, TensorFlow, Flutter, Firebase, Android) roll slowly one after another from the bottom-left to the top-right (about 4.5 s each, so every logo is easy to see), each on its own diagonal line. One second after the logos start, a 😎 pops into the centre, gives a 👍, and "Let's begin the battle, guys!" appears beneath it while the logos keep rolling around it. The launch screen then fades and the timer animates in at a full `24:00:00`; the clock starts at that moment. The start time is saved to `localStorage` (`hackoverflow-2k26:launchedAt`). With reduced motion enabled in the OS, the sequence is skipped.
 - **Live:** remaining time is always computed as `launch + 24h − Date.now()`, re-rendered just after each second boundary and again whenever the tab becomes visible. Refreshes, sleep and throttled background tabs do not cause drift; a refresh resumes where the clock should be.
 - **Final stretch:** the panel intensifies in the last hour, 10 minutes, minute and 10 seconds.
-- **Complete:** `00:00:00`, "EVENT COMPLETE", a flare and a chime (not replayed when a finished page is reopened).
+- **Complete:** a ~10 s finale: the page blurs, a 💐 bouquet and "Congratulations!" appear with confetti, and a sports car starts up (exhaust puffs), zooms across the screen, comes back along the top and parks in the centre. Then the final `00:00:00` animates back in with a flare. Click anywhere or **Skip** to end it early. It plays only when the clock reaches zero on screen (not when a finished page is reopened) and is skipped for reduced-motion users.
 - **Reset:** the circular-arrow button in the top bar (visible after launch) asks for confirmation, then clears the saved launch and returns to the launch screen. Use it after testing or an accidental launch.
+- **Timer control** (clock button in the top bar, or "Resume a previous timer…" on the launch screen): type the time remaining (HH:MM:SS) and press **Start from this time** / **Set timer**; the clock continues from exactly that value. Use it to resume after an accidental reset, a crash or a power cut.
+- **History** (same panel): every launch, reset (with the time left), manual change, finish, and period when the page was off (closed, crashed or no power for more than about 20 s, with the time left when it went off) is saved in the browser. Each entry has a **Resume** button that restarts the clock from that entry's time left. The countdown itself keeps running while the page is off, because it is based on the launch time; Resume is for when you want to give that time back.
 
 ## Sound reminders
 
@@ -95,5 +99,6 @@ For GitHub Pages, either push `dist/` to a `gh-pages` branch, or use a GitHub Ac
 - Press LAUNCH: the clock reads `24:00:00`, then `23:59:59`…
 - Refresh: the countdown continues without the launch screen.
 - Press reset and confirm: back to the launch screen at `24:00:00`.
+- Open Timer control, check the reset appears in History, press **Resume** on it: the clock continues from the time it had.
 - Press **Test sound** on the launch screen and set the speaker volume; check that **M** mutes and unmutes.
 - Check the fullscreen button, a phone-width layout, and reduced-motion mode.

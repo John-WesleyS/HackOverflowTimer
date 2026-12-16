@@ -69,8 +69,8 @@ const CountdownPanel = forwardRef(function CountdownPanel({ status, remaining, e
         <TimeUnit value={m} label="MINUTES" />
         <span className="separator" aria-hidden="true">:</span>
         <TimeUnit value={s} label="SECONDS">
-          {/* Not in the last 10 seconds: the tile pulses then, which would bring the avatar in front of it. */}
-          <Peeker active={live && remaining > 10 * 1000} />
+          {/* Removed entirely in the last minute: not needed then, and the final-seconds pulse would bring it in front of the tile. */}
+          {live && remaining > 60 * 1000 && <Peeker active />}
         </TimeUnit>
       </div>
       {copy.caption && <p className="timer-caption">{copy.caption}</p>}

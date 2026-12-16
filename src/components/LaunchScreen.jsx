@@ -7,7 +7,7 @@ import TechRoll from './TechRoll.jsx';
  * Full-screen gate shown before launch.
  * phase: 'shown' (waiting) → 'launching' (rocket, rolling logos, 😎 hype message) → 'leaving' (fade out).
  */
-export default function LaunchScreen({ phase, onLaunch, muted, onToggleMute, onTestSound, onOpenVoice }) {
+export default function LaunchScreen({ phase, onLaunch, muted, onToggleMute, onTestSound, onOpenVoice, onOpenTimer }) {
   const buttonRef = useRef(null);
   useEffect(() => { buttonRef.current?.focus({ preventScroll: true }); }, []);
 
@@ -21,8 +21,6 @@ export default function LaunchScreen({ phase, onLaunch, muted, onToggleMute, onT
     >
       <div className="launch-inner">
         <div className="launch-logos">
-          <img className="logo" src={ASSETS.collegeLogo} alt="S.R.K.R Engineering College emblem" />
-          <span className="launch-x" aria-hidden="true">×</span>
           <img className="logo" src={ASSETS.clubLogo} alt="S.R.K.R Coding Club logo" />
         </div>
         <p className="eyebrow"><span className="eyebrow-line" />S.R.K.R CODING CLUB PRESENTS<span className="eyebrow-line" /></p>
@@ -53,6 +51,9 @@ export default function LaunchScreen({ phase, onLaunch, muted, onToggleMute, onT
           <button className="text-button" type="button" onClick={onOpenVoice} disabled={busy}>Voice settings</button>
           <button className="text-button" type="button" onClick={onToggleMute} aria-pressed={muted} disabled={busy}>{muted ? 'Unmute' : 'Mute'}</button>
         </div>
+        <button className="launch-resume" type="button" onClick={onOpenTimer} disabled={busy}>
+          Resume a previous timer or start from a set time →
+        </button>
       </div>
 
       {animating && <TechRoll />}

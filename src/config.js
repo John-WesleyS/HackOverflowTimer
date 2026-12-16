@@ -11,7 +11,6 @@ export const DURATION_MS = CONFIG.durationHours * 60 * 60 * 1000;
 
 const base = import.meta.env.BASE_URL;
 export const ASSETS = Object.freeze({
-  collegeLogo: `${base}assets/srkr-college-logo-from-poster.png`,
   clubLogo: `${base}assets/srkr-coding-club-logo.png`
 });
 
